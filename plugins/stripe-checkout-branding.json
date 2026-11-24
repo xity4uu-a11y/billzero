@@ -1,0 +1,25 @@
+{
+  "id": "stripe-checkout-branding",
+  "name": "Stripe Checkout Minimal Branding",
+  "version": "1.0.0",
+  "category": "checkout",
+  "author": "BillZero Community",
+  "description": "Configures clean statement descriptors, neutral minimalist checkout copy, and a transparent $0 platform fee summary on local and Stripe checkout screens.",
+  "enabled_by_default": true,
+  "permissions": ["invoice:read", "checkout:brand"],
+  "config": {
+    "statement_descriptor_prefix": "BILLZERO",
+    "show_zero_platform_fee_notice": true,
+    "receipt_footer": "Direct settlement via BillZero. Zero recurring SaaS markups or invoicing middleman fees.",
+    "accent_surface": "#111113"
+  },
+  "hooks": [
+    {
+      "event": "checkout.render",
+      "action": "apply_checkout_branding",
+      "parameters": {
+        "display_fee_breakdown": true
+      }
+    }
+  ]
+}

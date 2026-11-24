@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/xity4uu-a11y/billzero/plugins/schema.json",
+  "title": "BillZero Plugin Manifest",
+  "description": "Schema for declarative, sandboxed offline BillZero invoicing plugins.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name",
+    "version",
+    "category",
+    "author",
+    "description",
+    "enabled_by_default",
+    "permissions",
+    "config",
+    "hooks"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{2,63}$",
+      "description": "Unique kebab-case plugin identifier."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 80
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "category": {
+      "type": "string",
+      "enum": ["pricing", "tax", "template", "checkout", "export"]
+    },
+    "author": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 80
+    },
+    "description": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 280
+    },
+    "enabled_by_default": {
+      "type": "boolean"
+    },
+    "permissions": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "invoice:read",
+          "invoice:transform",
+          "tax:override",
+          "checkout:brand",
+          "export:csv"
+        ]
+      }
+    },
+    "config": {
+      "type": "object",
+      "minProperties": 1
+    },
+    "hooks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["event", "action"],
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "invoice.before_create",
+              "invoice.overdue_check",
+              "invoice.template_apply",
+              "checkout.render",
+              "export.csv_columns"
+            ]
+          },
+          "action": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 80
+          },
+          "condition": {
+            "type": "string"
+          },
+          "parameters": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}

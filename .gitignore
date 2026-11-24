@@ -1,0 +1,27 @@
+# Build & release artifacts
+/dist/
+/billzero
+/billzero.exe
+*.exe
+*.test
+*.out
+
+# Local databases & runtime files
+*.db
+*.db-wal
+*.db-shm
+*.sqlite*
+*.pdf
+*.csv
+
+# Secrets & environment
+.env
+.env.*
+*.pem
+*.key
+
+# Editor & OS junk
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

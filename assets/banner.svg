@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="1200" height="340" role="img" aria-label="BillZero - Offline-First Single-Binary Freelance Invoicing">
+  <defs>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Helvetica, Arial, sans-serif; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Crisp minimalist canvas -->
+  <rect width="1200" height="340" rx="16" fill="#09090B" />
+  <rect x="1" y="1" width="1198" height="338" rx="15" fill="none" stroke="#27272A" stroke-width="1" />
+
+  <!-- Subtle architectural gridlines -->
+  <g stroke="#18181B" stroke-width="1">
+    <line x1="680" y1="0" x2="680" y2="340" />
+    <line x1="0" y1="274" x2="1200" y2="274" />
+  </g>
+
+  <!-- Left: Brand Identity & Positioning -->
+  <rect x="56" y="54" width="38" height="38" rx="8" fill="#FAFAFA" />
+  <text x="75" y="79" text-anchor="middle" class="mono" font-size="16" font-weight="700" fill="#09090B">BZ</text>
+
+  <text x="108" y="81" class="sans" font-size="24" font-weight="600" letter-spacing="-0.6" fill="#FAFAFA">BillZero</text>
+  <rect x="212" y="61" width="66" height="22" rx="11" fill="#141418" stroke="#27272A" stroke-width="1" />
+  <text x="245" y="76" text-anchor="middle" class="mono" font-size="11" fill="#A1A1AA">v1.0.0</text>
+
+  <text x="56" y="142" class="sans" font-size="34" font-weight="600" letter-spacing="-1.0" fill="#FAFAFA">Invoice clients and get paid.</text>
+  <text x="56" y="182" class="sans" font-size="34" font-weight="600" letter-spacing="-1.0" fill="#A1A1AA">Zero monthly SaaS fees.</text>
+
+  <text x="56" y="224" class="sans" font-size="15" fill="#71717A">Stop paying $15/mo for FreshBooks and Wave. Single-binary Go + SQLite WAL</text>
+  <text x="56" y="246" class="sans" font-size="15" fill="#71717A">app with native pure-Go PDF 1.4 generation and Stripe Payment Links.</text>
+
+  <!-- Bottom specification strip -->
+  <text x="56" y="312" class="mono" font-size="12" fill="#A1A1AA">SINGLE BINARY (CGO=0)</text>
+  <text x="234" y="312" class="mono" font-size="12" fill="#3F3F46">/</text>
+  <text x="254" y="312" class="mono" font-size="12" fill="#A1A1AA">NATIVE PDF 1.4</text>
+  <text x="382" y="312" class="mono" font-size="12" fill="#3F3F46">/</text>
+  <text x="402" y="312" class="mono" font-size="12" fill="#A1A1AA">SQLITE WAL</text>
+  <text x="502" y="312" class="mono" font-size="12" fill="#3F3F46">/</text>
+  <text x="522" y="312" class="mono" font-size="12" fill="#4ADE80">$0 PLATFORM FEE</text>
+
+  <!-- Right: Minimalist Wireframe Invoice & Payment Link Card -->
+  <rect x="724" y="36" width="424" height="218" rx="12" fill="#111114" stroke="#27272A" stroke-width="1" />
+
+  <!-- Card Header -->
+  <text x="748" y="66" class="sans" font-size="13" font-weight="600" fill="#FAFAFA">INVOICE</text>
+  <text x="748" y="84" class="mono" font-size="11" fill="#71717A">#INV-2026-0042</text>
+
+  <rect x="1062" y="52" width="62" height="22" rx="11" fill="#052E16" stroke="#166534" stroke-width="1" />
+  <text x="1093" y="67" text-anchor="middle" class="mono" font-size="10" font-weight="600" fill="#4ADE80">PAID</text>
+
+  <line x1="748" y1="98" x2="1124" y2="98" stroke="#27272A" stroke-width="1" />
+
+  <!-- Line items preview -->
+  <text x="748" y="122" class="sans" font-size="12" fill="#E4E4E7">Distributed Systems Architecture</text>
+  <text x="1124" y="122" text-anchor="end" class="mono" font-size="12" fill="#FAFAFA">$3,600.00</text>
+
+  <text x="748" y="146" class="sans" font-size="12" fill="#A1A1AA">SQLite WAL Performance Audit</text>
+  <text x="1124" y="146" text-anchor="end" class="mono" font-size="12" fill="#A1A1AA">$900.00</text>
+
+  <line x1="748" y1="164" x2="1124" y2="164" stroke="#27272A" stroke-width="1" />
+
+  <!-- Totals row -->
+  <text x="748" y="188" class="sans" font-size="11" font-weight="600" letter-spacing="0.6" fill="#71717A">TOTAL SETTLED (0% BILLZERO FEE)</text>
+  <text x="1124" y="190" text-anchor="end" class="mono" font-size="16" font-weight="700" fill="#FAFAFA">$4,500.00</text>
+
+  <!-- Action Pills -->
+  <rect x="748" y="208" width="168" height="28" rx="6" fill="#18181B" stroke="#27272A" stroke-width="1" />
+  <text x="832" y="226" text-anchor="middle" class="mono" font-size="11" fill="#E4E4E7">%PDF-1.4  2.1ms</text>
+
+  <rect x="928" y="208" width="196" height="28" rx="6" fill="#FAFAFA" />
+  <text x="1026" y="226" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="#09090B">Stripe Payment Link</text>
+
+  <!-- Bottom right telemetry -->
+  <text x="1148" y="312" text-anchor="end" class="mono" font-size="11" fill="#71717A">MIT LICENSE  |  OFFLINE-FIRST  |  ZERO CLOUD LOCK-IN</text>
+</svg>

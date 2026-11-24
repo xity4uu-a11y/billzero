@@ -1,0 +1,36 @@
+{
+  "id": "recurring-retainer-template",
+  "name": "Recurring Retainer Template",
+  "version": "1.0.0",
+  "category": "template",
+  "author": "BillZero Community",
+  "description": "Pre-populates monthly advisory and engineering retainer invoices with Net-15 due terms and standardized line items.",
+  "enabled_by_default": true,
+  "permissions": ["invoice:transform"],
+  "config": {
+    "default_due_days": 15,
+    "default_notes": "Monthly engineering retainer billed in advance on Net-15 terms. Unused advisory hours do not roll over.",
+    "template_items": [
+      {
+        "description": "Monthly Engineering & Architecture Retainer",
+        "quantity_milli": 1000,
+        "unit_price_cents": 450000
+      },
+      {
+        "description": "Priority On-Call & Incident Advisory Block (Hours)",
+        "quantity_milli": 4000,
+        "unit_price_cents": 17500
+      }
+    ]
+  },
+  "hooks": [
+    {
+      "event": "invoice.template_apply",
+      "action": "populate_retainer_lines",
+      "parameters": {
+        "currency_mode": "client_default",
+        "due_days": 15
+      }
+    }
+  ]
+}

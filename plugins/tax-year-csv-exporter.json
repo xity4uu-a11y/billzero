@@ -1,0 +1,38 @@
+{
+  "id": "tax-year-csv-exporter",
+  "name": "Tax Year Accounting CSV Exporter",
+  "version": "1.0.0",
+  "category": "export",
+  "author": "BillZero Community",
+  "description": "Defines fiscal-year CSV column mappings and OWASP formula-neutralized cash-basis and accrual-basis ledger exports for tax filing.",
+  "enabled_by_default": true,
+  "permissions": ["invoice:read", "export:csv"],
+  "config": {
+    "accounting_basis": "cash",
+    "fiscal_year_start_month": 1,
+    "owasp_formula_neutralization": true,
+    "columns": [
+      "invoice_number",
+      "status",
+      "issue_date",
+      "paid_at",
+      "client_name",
+      "client_tax_id",
+      "currency",
+      "subtotal",
+      "discount",
+      "tax_amount",
+      "total"
+    ]
+  },
+  "hooks": [
+    {
+      "event": "export.csv_columns",
+      "action": "select_tax_year_columns",
+      "parameters": {
+        "include_void": false,
+        "sanitize_formulas": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "net30-late-fee-policy",
+  "name": "Net-30 Late Fee Policy",
+  "version": "1.0.0",
+  "category": "pricing",
+  "author": "BillZero Community",
+  "description": "Applies standard Net-30 payment terms, a 5-day grace window, and a clear 1.5% monthly late fee disclosure footnote on new invoices.",
+  "enabled_by_default": true,
+  "permissions": ["invoice:read", "invoice:transform"],
+  "config": {
+    "payment_terms_days": 30,
+    "grace_period_days": 5,
+    "late_fee_bps_monthly": 150,
+    "append_note": "Payment is due within 30 days of issue date. Balances past the 5-day grace period accrue a 1.5% monthly late fee."
+  },
+  "hooks": [
+    {
+      "event": "invoice.before_create",
+      "action": "apply_due_terms_and_note",
+      "condition": "invoice.due_date == ''",
+      "parameters": {
+        "due_days": 30,
+        "note_position": "append"
+      }
+    },
+    {
+      "event": "invoice.overdue_check",
+      "action": "compute_accrued_late_fee_bps",
+      "condition": "invoice.days_overdue > 5",
+      "parameters": {
+        "monthly_bps": 150
+      }
+    }
+  ]
+}

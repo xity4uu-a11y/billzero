@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BillZero - Offline-First Invoicing Studio</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark">BZ</div>
+        <span class="brand-title">BillZero</span>
+        <span id="payment-mode-pill" class="mode-pill">Offline Simulator | $0 Fees</span>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Primary navigation">
+        <button class="nav-tab active" data-tab="overview">Overview</button>
+        <button class="nav-tab" data-tab="invoices">Invoices</button>
+        <button class="nav-tab" data-tab="builder">New Invoice</button>
+        <button class="nav-tab" data-tab="clients">Clients</button>
+        <button class="nav-tab" data-tab="plugins">Plugins</button>
+        <button class="nav-tab" data-tab="settings">Settings</button>
+      </nav>
+
+      <div class="header-actions">
+        <a class="btn btn-sm" href="/api/export/invoices.csv" download="billzero-invoices.csv">Export CSV</a>
+        <button id="theme-toggle" class="btn btn-sm" type="button">Dark</button>
+        <button id="quick-new-invoice" class="btn btn-primary btn-sm" type="button">New Invoice</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- OVERVIEW -->
+    <section id="view-overview" class="view active">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">Revenue Overview</h1>
+          <p class="page-subtitle">Local SQLite WAL ledger with exact integer-cent arithmetic and zero platform fees.</p>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <a class="btn" href="/api/export/invoices.csv" download="billzero-invoices.csv">Download Accounting CSV</a>
+          <button class="btn btn-primary" type="button" data-goto="builder">Create Invoice</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="card">
+          <div class="kpi-label">Paid Revenue</div>
+          <div id="kpi-paid" class="kpi-value">$0.00</div>
+          <div id="kpi-paid-meta" class="kpi-meta">0 paid invoices</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Outstanding Balance</div>
+          <div id="kpi-outstanding" class="kpi-value">$0.00</div>
+          <div id="kpi-outstanding-meta" class="kpi-meta">0 sent / overdue</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Total Invoiced</div>
+          <div id="kpi-total" class="kpi-value">$0.00</div>
+          <div id="kpi-total-meta" class="kpi-meta">0 clients on file</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Overdue Invoices</div>
+          <div id="kpi-overdue" class="kpi-value">0</div>
+          <div id="kpi-overdue-meta" class="kpi-meta">0 drafts pending</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:20px;">
+        <div class="section-header">
+          <h2 class="section-title">6-Month Cashflow</h2>
+          <div class="chart-legend">
+            <span><span class="legend-dot" style="background:var(--chart-invoiced);"></span>Invoiced</span>
+            <span><span class="legend-dot" style="background:var(--chart-paid);"></span>Paid</span>
+          </div>
+        </div>
+        <div id="cashflow-chart" class="chart-wrap"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-header">
+          <h2 class="section-title">Recent Invoices</h2>
+          <button class="btn btn-sm" type="button" data-goto="invoices">View All</button>
+        </div>
+        <div id="recent-invoices-table" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- INVOICES -->
+    <section id="view-invoices" class="view">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">Invoices</h1>
+          <p class="page-subtitle">Generate native PDF 1.4 documents, create Stripe or offline checkout links, and record payments.</p>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <a class="btn" href="/api/export/invoices.csv" download="billzero-invoices.csv">Export CSV</a>
+          <button class="btn btn-primary" type="button" data-goto="builder">New Invoice</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="toolbar">
+          <div class="filter-pills" id="status-filters">
+            <button class="pill active" data-status="">All</button>
+            <button class="pill" data-status="draft">Draft</button>
+            <button class="pill" data-status="sent">Sent</button>
+            <button class="pill" data-status="paid">Paid</button>
+            <button class="pill" data-status="overdue">Overdue</button>
+            <button class="pill" data-status="void">Void</button>
+          </div>
+          <div style="min-width:240px;">
+            <input id="invoice-search" type="search" placeholder="Search invoice #, client, notes...">
+          </div>
+        </div>
+        <div id="invoices-table" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- NEW INVOICE BUILDER -->
+    <section id="view-builder" class="view">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">New Invoice</h1>
+          <p class="page-subtitle">Exact integer-cent line calculations with instant native PDF rendering.</p>
+        </div>
+      </div>
+
+      <div class="preset-bar">
+        <span class="preset-label">Plugin Presets:</span>
+        <button id="btn-apply-retainer" class="btn btn-sm" type="button">Apply Retainer Template</button>
+        <button id="btn-apply-net30" class="btn btn-sm" type="button">Apply Net-30 Late Fee Policy</button>
+      </div>
+
+      <div id="eu-vat-hint" class="hint-banner" style="display:none;">
+        <span>EU B2B VAT Reverse Charge plugin detected a cross-border EU VAT ID for this client.</span>
+        <button id="btn-apply-euvat" class="btn btn-sm" type="button">Apply 0% Reverse Charge</button>
+      </div>
+
+      <form id="invoice-form" class="builder-layout">
+        <div class="card">
+          <div class="form-grid" style="margin-bottom:20px;">
+            <div class="field">
+              <label for="inv-client">Client</label>
+              <select id="inv-client" required></select>
+            </div>
+            <div class="field">
+              <label for="inv-currency">Currency</label>
+              <select id="inv-currency">
+                <option value="USD">USD ($)</option>
+                <option value="EUR">EUR</option>
+                <option value="GBP">GBP</option>
+                <option value="CAD">CAD (CA$)</option>
+                <option value="AUD">AUD (A$)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="inv-issue-date">Issue Date</label>
+              <input id="inv-issue-date" type="date" required>
+            </div>
+            <div class="field">
+              <label for="inv-due-date">Due Date</label>
+              <input id="inv-due-date" type="date" required>
+            </div>
+            <div class="field">
+              <label for="inv-tax-rate">Tax Rate (%)</label>
+              <input id="inv-tax-rate" type="text" inputmode="decimal" value="0" placeholder="e.g. 8.25">
+            </div>
+            <div class="field">
+              <label for="inv-discount">Discount Amount</label>
+              <input id="inv-discount" type="text" inputmode="decimal" value="0.00" placeholder="0.00">
+            </div>
+          </div>
+
+          <div class="section-header" style="margin-top:8px;">
+            <h2 class="section-title">Line Items</h2>
+            <button id="btn-add-line" class="btn btn-sm" type="button">Add Line Item</button>
+          </div>
+
+          <div class="line-items-head">
+            <span>Description</span>
+            <span>Qty</span>
+            <span>Unit Rate</span>
+            <span style="text-align:right;">Line Total</span>
+            <span></span>
+          </div>
+          <div id="line-items-container"></div>
+
+          <div class="field full" style="margin-top:16px;">
+            <label for="inv-notes">Invoice Notes</label>
+            <textarea id="inv-notes" placeholder="Payment terms, deliverables summary, or VAT reverse charge notice..."></textarea>
+          </div>
+        </div>
+
+        <aside class="card" style="position:sticky;top:76px;">
+          <h2 class="section-title" style="margin-bottom:14px;">Invoice Summary</h2>
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <span id="sum-subtotal" class="mono">$0.00</span>
+          </div>
+          <div class="summary-row">
+            <span>Discount</span>
+            <span id="sum-discount" class="mono">-$0.00</span>
+          </div>
+          <div class="summary-row">
+            <span id="sum-tax-label">Tax (0%)</span>
+            <span id="sum-tax" class="mono">$0.00</span>
+          </div>
+          <div class="summary-row total">
+            <span>Grand Total</span>
+            <span id="sum-total" class="mono">$0.00</span>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:20px;">
+            <button id="btn-save-draft" class="btn btn-primary" type="submit" data-submit-status="draft">Save Draft</button>
+            <button id="btn-save-sent" class="btn" type="button" data-submit-status="sent">Save &amp; Mark Sent</button>
+          </div>
+
+          <p class="kpi-meta" style="margin-top:16px;line-height:1.5;">
+            Saved locally to SQLite WAL. Download a native PDF 1.4 file or generate a Stripe Payment Link immediately after saving.
+          </p>
+        </aside>
+      </form>
+    </section>
+
+    <!-- CLIENTS -->
+    <section id="view-clients" class="view">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">Clients</h1>
+          <p class="page-subtitle">Your local client directory. Stored privately on your machine.</p>
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <div class="card">
+          <h2 id="client-form-title" class="section-title" style="margin-bottom:14px;">Add Client</h2>
+          <form id="client-form" style="display:flex;flex-direction:column;gap:12px;">
+            <input id="client-id" type="hidden" value="">
+            <div class="field">
+              <label for="client-name">Contact Name</label>
+              <input id="client-name" type="text" required placeholder="Clara Vance">
+            </div>
+            <div class="field">
+              <label for="client-email">Billing Email</label>
+              <input id="client-email" type="email" required placeholder="ap@company.com">
+            </div>
+            <div class="field">
+              <label for="client-company">Company</label>
+              <input id="client-company" type="text" placeholder="Acme Robotics Inc.">
+            </div>
+            <div class="field">
+              <label for="client-address">Billing Address</label>
+              <textarea id="client-address" placeholder="1200 Broadway&#10;New York, NY 10001"></textarea>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="client-tax-id">Tax / VAT ID</label>
+                <input id="client-tax-id" type="text" placeholder="US-13-7654321 or SE...">
+              </div>
+              <div class="field">
+                <label for="client-currency">Default Currency</label>
+                <select id="client-currency">
+                  <option value="USD">USD</option>
+                  <option value="EUR">EUR</option>
+                  <option value="GBP">GBP</option>
+                  <option value="CAD">CAD</option>
+                  <option value="AUD">AUD</option>
+                </select>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:4px;">
+              <button class="btn btn-primary" type="submit">Save Client</button>
+              <button id="client-cancel-btn" class="btn" type="button" style="display:none;">Cancel</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="section-header">
+            <h2 class="section-title">Client Directory</h2>
+          </div>
+          <div id="clients-table" class="table-wrap"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PLUGINS -->
+    <section id="view-plugins" class="view">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">Community Plugins</h1>
+          <p class="page-subtitle">Declarative, schema-validated offline plugins extending taxes, terms, templates, checkout, and exports.</p>
+        </div>
+      </div>
+      <div id="plugins-grid" class="plugins-grid"></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="view-settings" class="view">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">Business Profile &amp; Payment Settings</h1>
+          <p class="page-subtitle">Appears in the header of every generated PDF 1.4 invoice and checkout page.</p>
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <form id="profile-form" class="card" style="display:flex;flex-direction:column;gap:14px;">
+          <h2 class="section-title">Sender Identity</h2>
+          <div class="form-grid">
+            <div class="field">
+              <label for="prof-company">Business / Studio Name</label>
+              <input id="prof-company" type="text" required>
+            </div>
+            <div class="field">
+              <label for="prof-email">Billing Email</label>
+              <input id="prof-email" type="email" required>
+            </div>
+            <div class="field full">
+              <label for="prof-address">Business Address</label>
+              <textarea id="prof-address"></textarea>
+            </div>
+            <div class="field">
+              <label for="prof-tax-id">Tax ID / EIN / VAT</label>
+              <input id="prof-tax-id" type="text">
+            </div>
+            <div class="field">
+              <label for="prof-currency">Default Currency</label>
+              <select id="prof-currency">
+                <option value="USD">USD</option>
+                <option value="EUR">EUR</option>
+                <option value="GBP">GBP</option>
+                <option value="CAD">CAD</option>
+                <option value="AUD">AUD</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="prof-tax-rate">Default Tax Rate (%)</label>
+              <input id="prof-tax-rate" type="text" inputmode="decimal" value="0">
+            </div>
+            <div class="field">
+              <label for="prof-prefix">Invoice Prefix</label>
+              <input id="prof-prefix" type="text" value="INV">
+            </div>
+            <div class="field">
+              <label for="prof-seq">Next Invoice Sequence #</label>
+              <input id="prof-seq" type="number" min="1" value="1">
+            </div>
+            <div class="field full">
+              <label for="prof-instructions">Default Payment / Wire Instructions</label>
+              <textarea id="prof-instructions"></textarea>
+            </div>
+          </div>
+          <div>
+            <button class="btn btn-primary" type="submit">Save Profile</button>
+          </div>
+        </form>
+
+        <div class="card">
+          <h2 class="section-title" style="margin-bottom:10px;">Stripe Payment Links &amp; Offline Mode</h2>
+          <p style="margin:0 0 12px;color:var(--text-secondary);font-size:13px;">
+            BillZero charges $0/mo and 0% platform markup. When <code class="mono">STRIPE_API_KEY</code> is set in your environment, BillZero creates live Stripe Payment Links directly via the Stripe REST API.
+          </p>
+          <p style="margin:0 0 14px;color:var(--text-secondary);font-size:13px;">
+            Without an API key, BillZero runs its deterministic Offline Test-Mode Payment Link Simulator so you can preview client checkout and mark invoices paid with zero cloud dependency.
+          </p>
+          <div class="code-block" id="stripe-status-box">Mode: Checking...</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/app.js"></script>
+</body>
+</html>
