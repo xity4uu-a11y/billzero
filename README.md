@@ -1,34 +1,22 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="BillZero - Offline-First Freelance Invoicing" width="100%">
+  <img src="assets/banner.svg" alt="BillZero freelance invoicing" width="100%">
 </p>
 
-# Stop paying $15/mo for FreshBooks and Wave. Invoice clients and get paid with a free, offline-first app.
+# BillZero
 
-**BillZero** is a single-binary, offline-first invoicing application written in pure Go (`CGO_ENABLED=0`) with embedded **SQLite WAL** storage, a zero-dependency **native PDF 1.4 generator**, direct **Stripe Payment Links** (plus an offline checkout simulator), and an embedded Apple-minimalist Web Studio.
+If you only send 5 to 20 client invoices a month, paying `$16–$35/mo` to FreshBooks, Wave Pro, or QuickBooks just to generate a PDF and track who paid feels ridiculous.
 
-No accounts. No subscriptions. No headless Chrome or LaTeX installs. No middleman taking a cut of your invoices.
+BillZero packs the whole workflow into a single Go binary: a local **SQLite WAL** ledger (stored in integer cents so rounding never drifts), a pure-Go **PDF 1.4 writer** that renders an invoice in ~1.5 ms without headless Chrome or LaTeX, optional direct **Stripe Payment Links**, and a clean local web UI.
 
 <p align="center">
-  <img src="assets/demo-invoice-pdf.svg" alt="BillZero Invoice Creation, 2ms Native PDF Rendering, and Stripe Payment Link Demo" width="100%">
+  <img src="assets/demo-invoice-pdf.svg" alt="BillZero invoice creation and native PDF rendering" width="100%">
 </p>
 
-<!-- Optional recorded screen capture slot: assets/demo.gif -->
+## What prompted this
 
----
+When Wave moved basic features behind a monthly plan and FreshBooks capped active clients on its starter tier, I realized all I actually needed was a client list, clean printable PDFs, a Stripe payment link button, and a CSV I could hand to my accountant at tax time. Keeping everything inside a single `billzero.db` file on my own machine solved it permanently.
 
-## Why This Exists
-
-Every freelancer, consultant, and independent engineer eventually runs into the same billing racket:
-
-1. **Forced Cloud Lock-In for Simple Ledgers:** You should not have to hand your entire client directory, rates, tax IDs, and cashflow history to a third-party cloud database just to print a 1-page PDF invoice.
-2. **$15 to $60/month Paywalls for Basic Invoicing:** Wave killed free features and pushed freelancers onto $16/mo Wave Pro. FreshBooks starts at $19/mo and caps your active clients unless you upgrade to $33-$60/mo tiers. QuickBooks Simple Start runs $35/mo.
-3. **Hidden Payment Platform Markups:** Cloud billing platforms routinely skim extra fees on top of Stripe processing, gate direct bank/ACH instructions, or brand your client receipts with their own upsells.
-
-BillZero replaces that entire SaaS stack with one self-contained executable you own forever. Your financial data stays in a single local `billzero.db` SQLite file under your control, PDFs render locally in ~2 milliseconds using pure Go, and Stripe Payment Links settle directly into your own Stripe account with **$0.00 BillZero platform fees**.
-
----
-
-## SaaS Killed
+## Comparison
 
 | Capability | BillZero (`v1.0.0`) | FreshBooks Lite | Wave Pro | QuickBooks Simple Start | Harvest |
 | :--- | :--- | :--- | :--- | :--- | :--- |
